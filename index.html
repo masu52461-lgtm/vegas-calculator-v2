@@ -1,0 +1,867 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="theme-color" content="#234438">
+
+<title>Vegas買付計算 Ver.2.0</title>
+
+<style>
+
+* {
+
+  box-sizing: border-box;
+
+}
+
+body {
+
+  margin: 0;
+
+  padding: 18px;
+
+  background: #f0f4ef;
+
+  color: #234438;
+
+  font-family: -apple-system, BlinkMacSystemFont,
+
+    "Helvetica Neue", sans-serif;
+
+}
+
+main {
+
+  max-width: 550px;
+
+  margin: auto;
+
+}
+
+h1 {
+
+  font-size: 28px;
+
+  margin-bottom: 4px;
+
+}
+
+.subtitle {
+
+  font-size: 13px;
+
+  color: #60766b;
+
+  margin-bottom: 22px;
+
+}
+
+.panel {
+
+  background: white;
+
+  border: 1px solid #cbd9ce;
+
+  border-radius: 15px;
+
+  padding: 18px;
+
+  margin-bottom: 16px;
+
+}
+
+label {
+
+  display: block;
+
+  font-size: 16px;
+
+  font-weight: bold;
+
+  margin-bottom: 7px;
+
+}
+
+input, select {
+
+  width: 100%;
+
+  padding: 12px;
+
+  font-size: 18px;
+
+  color: #234438;
+
+  background: white;
+
+  border: 1px solid #a6bcae;
+
+  border-radius: 9px;
+
+  margin-bottom: 17px;
+
+}
+
+input:focus, select:focus {
+
+  outline: 2px solid #79aa90;
+
+}
+
+.grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+
+}
+
+.discount-box {
+
+  background: #edf4ed;
+
+  padding: 14px;
+
+  border-radius: 10px;
+
+  margin-bottom: 18px;
+
+}
+
+.result {
+
+  background: #e5efe6;
+
+}
+
+.result h2 {
+
+  margin-top: 0;
+
+}
+
+.line {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin: 14px 0;
+
+}
+
+.line strong {
+
+  text-align: right;
+
+}
+
+.profit {
+
+  font-size: 30px;
+
+  font-weight: bold;
+
+}
+
+.good {
+
+  color: #176047;
+
+}
+
+.warning {
+
+  color: #ad7200;
+
+}
+
+.bad {
+
+  color: #c0392b;
+
+}
+
+.note {
+
+  font-size: 12px;
+
+  color: #60766b;
+
+  line-height: 1.7;
+
+}
+
+button {
+
+  width: 100%;
+
+  padding: 15px;
+
+  margin-bottom: 10px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  font-size: 16px;
+
+  font-weight: bold;
+
+  background: #234438;
+
+  color: white;
+
+  cursor: pointer;
+
+}
+
+.reset {
+
+  background: #e0e8e0;
+
+  color: #234438;
+
+}
+
+footer {
+
+  text-align: center;
+
+  font-size: 12px;
+
+  color: #60766b;
+
+  padding: 12px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>Vegas買付計算</h1>
+
+<div class="subtitle">
+
+  Ver.2.0｜多段階割引対応<br>
+
+  1点あたりの利益シミュレーター
+
+</div>
+
+<form id="calculator">
+
+<div class="panel">
+
+<label for="brand">ブランド</label>
+
+<select id="brand">
+
+  <option>COACH</option>
+
+  <option>TORY BURCH</option>
+
+  <option>MARC JACOBS</option>
+
+  <option>kate spade</option>
+
+  <option>LONGCHAMP</option>
+
+  <option>MICHAEL KORS</option>
+
+  <option>RALPH LAUREN</option>
+
+  <option>TOMMY HILFIGER</option>
+
+  <option>その他</option>
+
+</select>
+
+<label for="price">商品価格（USD）</label>
+
+<input id="price" type="number"
+
+  inputmode="decimal" min="0"
+
+  step="any" placeholder="例：199">
+
+<label for="discount1">基本割引率（%）</label>
+
+<input id="discount1" type="number"
+
+  inputmode="decimal" min="0"
+
+  max="100" step="any" value="0">
+
+<div class="grid">
+
+<div>
+
+<label for="discount2">追加割引（%）</label>
+
+<input id="discount2" type="number"
+
+  inputmode="decimal" min="0"
+
+  max="100" step="any" value="0">
+
+</div>
+
+<div>
+
+<label for="discount3">追加割引2（%）</label>
+
+<input id="discount3" type="number"
+
+  inputmode="decimal" min="0"
+
+  max="100" step="any" value="0">
+
+</div>
+
+</div>
+
+<div class="discount-box">
+
+<div class="line">
+
+  <span>実質割引率</span>
+
+  <strong id="totalDiscount">—</strong>
+
+</div>
+
+<div class="line">
+
+  <span>割引後価格</span>
+
+  <strong id="discountedPrice">—</strong>
+
+</div>
+
+</div>
+
+<p class="note">
+
+  すでに割引された価格を入力する場合は、
+
+  適用済みの割引率を0にしてください。
+
+</p>
+
+<label for="tax">米国売上税率（%）</label>
+
+<input id="tax" type="number"
+
+  inputmode="decimal" min="0"
+
+  max="100" step="any" value="8.75">
+
+<label for="rate">為替レート（円/USD）</label>
+
+<input id="rate" type="number"
+
+  inputmode="decimal" min="0"
+
+  step="any" placeholder="例：158">
+
+</div>
+
+<div class="panel">
+
+<label for="sale">BUYMA想定販売価格（円）</label>
+
+<input id="sale" type="number"
+
+  inputmode="numeric" min="0"
+
+  step="1" placeholder="例：25000">
+
+<label for="fee">BUYMA手数料率（%）</label>
+
+<input id="fee" type="number"
+
+  inputmode="decimal" min="0"
+
+  max="99.99" step="any" value="6">
+
+<label for="shipping">購入者への国内送料（円）</label>
+
+<input id="shipping" type="number"
+
+  inputmode="numeric" min="0"
+
+  step="1" value="0">
+
+<label for="customs">関税・輸入消費税（円）</label>
+
+<input id="customs" type="number"
+
+  inputmode="numeric" min="0"
+
+  step="1" value="0">
+
+<label for="other">その他費用（円）</label>
+
+<input id="other" type="number"
+
+  inputmode="numeric" min="0"
+
+  step="1" value="0">
+
+<label for="target">目標利益（円）</label>
+
+<input id="target" type="number"
+
+  inputmode="numeric" min="0"
+
+  step="1" value="5000">
+
+</div>
+
+<div class="panel result">
+
+<h2>試算結果</h2>
+
+<div class="line">
+
+  <span>税込仕入価格（USD）</span>
+
+  <strong id="usdCost">—</strong>
+
+</div>
+
+<div class="line">
+
+  <span>税込仕入原価</span>
+
+  <strong id="yenCost">—</strong>
+
+</div>
+
+<div class="line">
+
+  <span>BUYMA手数料</span>
+
+  <strong id="feeAmount">—</strong>
+
+</div>
+
+<div class="line">
+
+  <span>総費用</span>
+
+  <strong id="totalCost">—</strong>
+
+</div>
+
+<hr>
+
+<div class="line">
+
+  <span>予想利益</span>
+
+  <strong id="profit" class="profit">—</strong>
+
+</div>
+
+<div class="line">
+
+  <span>利益率</span>
+
+  <strong id="margin">—</strong>
+
+</div>
+
+<hr>
+
+<div class="line">
+
+  <span>損益分岐販売価格</span>
+
+  <strong id="breakEven">—</strong>
+
+</div>
+
+<div class="line">
+
+  <span>目標利益達成価格</span>
+
+  <strong id="recommended">—</strong>
+
+</div>
+
+<p id="judgment" aria-live="polite">
+
+  金額を入力してください。
+
+</p>
+
+</div>
+
+<button type="button" id="calculateButton">
+
+  利益を計算する
+
+</button>
+
+<button type="reset" class="reset">
+
+  入力内容をリセット
+
+</button>
+
+</form>
+
+<p class="note">
+
+  ※米国売上税率は購入店舗に合わせて変更してください。<br>
+
+  ※BUYMA手数料率は実際の適用料率を入力してください。<br>
+
+  ※関税、輸入消費税、国際送料、カード決済費用などは必要に応じて加算してください。<br>
+
+  ※入力内容は保存されません。<br>
+
+  ※計算結果は概算です。
+
+</p>
+
+<footer>
+
+  Vegas Buying Calculator Ver.2.0<br>
+
+  Designed by 夏桜 natsuzakura
+
+</footer>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const number = id => {
+
+  const value = $(id).value;
+
+  return value === "" ? NaN : Number(value);
+
+};
+
+const yen = value =>
+
+  Math.round(value).toLocaleString("ja-JP") + " 円";
+
+const dollar = value =>
+
+  "$" + value.toFixed(2);
+
+const percent = value =>
+
+  value.toFixed(2) + "%";
+
+const resultIds = [
+
+  "totalDiscount",
+
+  "discountedPrice",
+
+  "usdCost",
+
+  "yenCost",
+
+  "feeAmount",
+
+  "totalCost",
+
+  "profit",
+
+  "margin",
+
+  "breakEven",
+
+  "recommended"
+
+];
+
+function clearResults(message) {
+
+  resultIds.forEach(id => {
+
+    $(id).textContent = "—";
+
+  });
+
+  $("profit").className = "profit";
+
+  $("judgment").className = "";
+
+  $("judgment").textContent = message;
+
+}
+
+function calculate() {
+
+  const price = number("price");
+
+  const d1 = number("discount1");
+
+  const d2 = number("discount2");
+
+  const d3 = number("discount3");
+
+  const tax = number("tax");
+
+  const rate = number("rate");
+
+  const sale = number("sale");
+
+  const fee = number("fee");
+
+  const shipping = number("shipping");
+
+  const customs = number("customs");
+
+  const other = number("other");
+
+  const target = number("target");
+
+  clearResults("必要な金額を入力してください。");
+
+  const inputs =
+
+    document.querySelectorAll('input[type="number"]');
+
+  for (const input of inputs) {
+
+    if (input.value !== "" && !input.validity.valid) {
+
+      clearResults("入力金額・料率を確認してください。");
+
+      return;
+
+    }
+
+  }
+
+  if (![price, d1, d2, d3].every(Number.isFinite)) {
+
+    return;
+
+  }
+
+  // 多段階割引
+
+  const multiplier =
+
+    (1 - d1 / 100) *
+
+    (1 - d2 / 100) *
+
+    (1 - d3 / 100);
+
+  const discountedPrice = price * multiplier;
+
+  const totalDiscount = (1 - multiplier) * 100;
+
+  $("totalDiscount").textContent =
+
+    percent(totalDiscount);
+
+  $("discountedPrice").textContent =
+
+    dollar(discountedPrice);
+
+  if (!Number.isFinite(tax)) return;
+
+  // 米国売上税
+
+  const usdCost =
+
+    discountedPrice * (1 + tax / 100);
+
+  $("usdCost").textContent = dollar(usdCost);
+
+  if (!Number.isFinite(rate) || rate <= 0) return;
+
+  // 日本円への換算
+
+  const yenCost = usdCost * rate;
+
+  $("yenCost").textContent = yen(yenCost);
+
+  if (![fee, shipping, customs, other, target]
+
+    .every(Number.isFinite)) return;
+
+  // 販売手数料以外の費用
+
+  const baseCost =
+
+    yenCost + shipping + customs + other;
+
+  const feeRate = fee / 100;
+
+  // 損益分岐点
+
+  const breakEven =
+
+    Math.ceil(baseCost / (1 - feeRate));
+
+  // 目標利益から販売価格を逆算
+
+  const recommended =
+
+    Math.ceil(
+
+      (baseCost + target) / (1 - feeRate)
+
+    );
+
+  $("breakEven").textContent = yen(breakEven);
+
+  $("recommended").textContent = yen(recommended);
+
+  if (!Number.isFinite(sale) || sale <= 0) {
+
+    $("judgment").textContent =
+
+      "想定販売価格を入力してください。";
+
+    return;
+
+  }
+
+  // BUYMA手数料
+
+  const feeAmount = sale * feeRate;
+
+  // 総費用
+
+  const totalCost = baseCost + feeAmount;
+
+  // 予想利益
+
+  const profit = sale - totalCost;
+
+  // 利益率
+
+  const margin = profit / sale * 100;
+
+  $("feeAmount").textContent = yen(feeAmount);
+
+  $("totalCost").textContent = yen(totalCost);
+
+  $("profit").textContent = yen(profit);
+
+  $("margin").textContent = percent(margin);
+
+  // 買付判断
+
+  let message;
+
+  let status;
+
+  if (profit < 0) {
+
+    message = "⚠ 赤字です。買付価格を再検討してください。";
+
+    status = "bad";
+
+  } else if (profit >= target) {
+
+    message = "✓ 目標利益達成";
+
+    status = "good";
+
+  } else {
+
+    message = "△ 黒字ですが目標利益未達成です。";
+
+    status = "warning";
+
+  }
+
+  $("profit").className = "profit " + status;
+
+  $("judgment").className = status;
+
+  $("judgment").textContent = message;
+
+}
+
+// 入力するたびに自動計算
+
+document.querySelectorAll("input, select")
+
+  .forEach(element => {
+
+    element.addEventListener("input", calculate);
+
+    element.addEventListener("change", calculate);
+
+  });
+
+// 計算ボタン
+
+$("calculateButton").addEventListener("click", () => {
+
+  calculate();
+
+  $("profit").scrollIntoView({
+
+    behavior: "smooth",
+
+    block: "center"
+
+  });
+
+});
+
+// リセット
+
+$("calculator").addEventListener("reset", () => {
+
+  setTimeout(calculate, 0);
+
+});
+
+// Enterキーによる画面更新を防止
+
+$("calculator").addEventListener("submit", event => {
+
+  event.preventDefault();
+
+  calculate();
+
+});
+
+calculate();
+
+</script>
+
+</body>
+
+</html>
